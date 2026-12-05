@@ -35,7 +35,7 @@ describe("maybank", () => {
   it("parses a transfer out to another bank/wallet", () => {
     const result = parseNotification("maybank", {
       title: "Maybank2u: Transfer",
-      text: "You've transferred RM 1.00 to ALI BIN ABU's TOUCH N GO eWALLET account ending ****1234. REF: 156528453M",
+      text: "You've transferred RM 1.00 to ALI BIN ABU's TOUCH N GO eWALLET account ending ****1234. REF: 000000000M",
     });
     expect(result).toEqual({
       source: "maybank",

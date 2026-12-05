@@ -1,12 +1,12 @@
 import { cleanCounterparty, extractAmountSen } from "./amount";
 import type { Parser } from "./types";
 
-// "You've transferred RM 1.00 to NAME's TOUCH N GO eWALLET account ending ****4871. REF: ..."
+// "You've transferred RM 1.00 to NAME's TOUCH N GO eWALLET account ending ****1234. REF: ..."
 // "You've transferred RM 150.00 to NAME..." (truncated)
 const OUTGOING_TRANSFER =
   /You[’']ve transferred RM\s?[\d,.]+ to (.+?)(?:[’']s (.+?) account ending|\.\s*REF:|$)/i;
 
-// "You’ve just received RM 1.00 in your account ending ***4854. REF: ..."
+// "You’ve just received RM 1.00 in your account ending ***1234. REF: ..."
 const INCOMING = /You[’']ve just received RM/i;
 
 export const parseMaybank: Parser = ({ text }) => {
