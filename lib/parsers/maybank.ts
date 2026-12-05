@@ -1,7 +1,13 @@
 import { cleanCounterparty, extractAmountSen } from "./amount";
 import type { Parser } from "./types";
 
-const OUTGOING_TRANSFER = /You've transferred RM\s?[\d,.]+ to (.+?)(?: from | on |\.\s|$)/i;
+// "You've transferred RM 1.00 to NAME's TOUCH N GO eWALLET account ending ****4871. REF: ..."
+// "You've transferred RM 150.00 to NAME..." (truncated)
+const OUTGOING_TRANSFER =
+  /You[’']ve transferred RM\s?[\d,.]+ to (.+?)(?:[’']s (.+?) account ending|\.\s*REF:|$)/i;
+
+// "You’ve just received RM 1.00 in your account ending ***4854. REF: ..."
+const INCOMING = /You[’']ve just received RM/i;
 
 export const parseMaybank: Parser = ({ text }) => {
   const amountSen = extractAmountSen(text);
@@ -15,9 +21,20 @@ export const parseMaybank: Parser = ({ text }) => {
       amountSen,
       counterparty: cleanCounterparty(transfer[1]),
       method: "transfer",
+      destination: cleanCounterparty(transfer[2]),
     };
   }
 
-  // Other Maybank formats (received, card, bill) are added once real samples exist.
+  if (INCOMING.test(text)) {
+    return {
+      source: "maybank",
+      direction: "in",
+      amountSen,
+      counterparty: null,
+      method: "transfer",
+      destination: null,
+    };
+  }
+
   return null;
 };

@@ -5,6 +5,9 @@ import type { NotificationInput, ParsedTransaction, Parser, Source } from "./typ
 
 export type { Direction, NotificationInput, ParsedTransaction, Source } from "./types";
 
+/** Bump when parsers change; the app re-parses all stored notifications. */
+export const PARSER_VERSION = 2;
+
 const parsers: Record<Source, Parser> = {
   maybank: parseMaybank,
   aeon: parseAeon,

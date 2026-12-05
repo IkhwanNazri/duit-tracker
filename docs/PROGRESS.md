@@ -4,25 +4,25 @@ Kemas kini fail ini di akhir setiap sesi: apa siap, apa seterusnya, isu terbuka.
 
 ## Siap
 - [x] CLAUDE.md, PRD, PROGRESS
-- [x] Tukar dari Next.js ke Expo (SDK 58) — app Android sahaja, data dalam SQLite
-- [x] Modul native `modules/notification-listener`: service tangkap notifikasi bank → queue fail → JS ambil
-- [x] Parser: Maybank transfer keluar, AEON DuitNow masuk (+ test). TNG belum ada contoh.
-- [x] Skrin utama: ringkasan bulan ini, tab Transaksi, tab Notifikasi (mentah, tekan lama untuk kongsi, "Proses semula")
-- [x] `eas.json` profil `preview` → APK
-- [x] Disahkan di sini: test, typecheck, bundle JS, prebuild + autolink modul. Build EAS pertama (preview APK 1.0.0) berjaya 5 Dis 2026 — Kotlin compile OK.
+- [x] Expo SDK 58, Android sahaja, data dalam SQLite
+- [x] Modul native `modules/notification-listener` (build EAS pertama 5 Dis 2026 OK; diuji di phone — notifikasi Maybank, AEON, TNG ditangkap)
+- [x] Parser v2 dari contoh sebenar: Maybank keluar/masuk, AEON DuitNow masuk + "Bayaran berjaya", TNG DuitNow keluar/masuk (+ test)
+- [x] Proses semula automatik bila `PARSER_VERSION` naik
+- [x] Pindahan sendiri: padanan pasangan (15 min) + nama pemilik (Tetapan); tak dikira dalam jumlah bulanan
+- [x] Sasaran simpanan/hutang: kira perlu sebulan, baki, bulan tinggal; tambah manual; auto-link guna kata kunci notifikasi
+- [x] Kalkulator USD → RM: kadar terkini (open.er-api.com) + simpan offline + caj bank %
+- [x] UI baru navy + kuning, font Bricolage Grotesque + Manrope (baiki label terpotong di ColorOS), 4 tab
 
 ## Seterusnya
-- [x] Build APK pertama dengan EAS (expo.dev → Build from GitHub, profil `preview`)
-- [ ] Install, beri "Notification access", uji dengan transaksi sebenar
-- [ ] Kumpul teks penuh notifikasi (tab Notifikasi → kongsi) → `docs/notification-samples.md` → laras parser
-- [ ] Lebih contoh: Maybank (duit masuk, kad, bil), AEON (keluar, kad), TNG (semua)
-- [ ] Padankan pindahan dalaman (Maybank → AEON jumlah sama, < 10 min) supaya tak dikira belanja
+- [ ] Build APK baru (preview) dan uji UI v2 di phone
+- [ ] Contoh notifikasi Savings Pot AEON (masuk/keluar pot) → parser + auto-link sasaran
+- [ ] Contoh lain: Maybank kad/bil/QR, TNG bayaran merchant/tol
 - [ ] Kategori auto + edit manual
 - [ ] Tambah transaksi manual (tunai)
-- [ ] Matlamat simpanan (Kahwin RM15k)
-- [ ] Tracker langganan
+- [ ] Tracker langganan (Claude, ChatGPT)
+- [ ] EAS Update (OTA) supaya perubahan JS tak perlu install APK semula
 
 ## Isu terbuka
-- Perlu sahkan setiap app bank hantar notifikasi untuk semua transaksi.
-- Sesetengah phone (Xiaomi/Oppo/Vivo) matikan app di latar — mungkin perlu benarkan "Autostart" / buang had bateri untuk Duit Tracker.
-- Kata kunci padanan app (`NotificationStore.DEFAULT_KEYWORDS`) mungkin perlu dilaras bila tahu nama pakej sebenar AEON.
+- Play Protect sekat APK luar Play Store yang minta akses notifikasi; perlu matikan Play Protect sementara + "Allow restricted settings". Jangka panjang: Play Console internal testing.
+- ColorOS: hidupkan "Allow background usage" untuk Duit Tracker.
+- Pindahan sendiri berasaskan pasangan boleh tersilap jika orang lain hantar jumlah sama dalam 15 minit (jarang).

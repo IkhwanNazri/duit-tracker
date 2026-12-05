@@ -9,8 +9,10 @@ export type ParsedTransaction = {
   amountSen: number;
   /** Payee for outgoing, payer for incoming, when the notification names one. */
   counterparty: string | null;
-  /** e.g. "transfer", "duitnow", "card", "payment". */
+  /** e.g. "transfer", "duitnow", "bayaran". */
   method: string;
+  /** Destination bank/wallet when the notification names it (e.g. "TOUCH N GO eWALLET"). */
+  destination: string | null;
 };
 
 export type NotificationInput = {
