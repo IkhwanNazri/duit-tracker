@@ -9,11 +9,11 @@ Kemas kini fail ini di akhir setiap sesi: apa siap, apa seterusnya, isu terbuka.
 - [x] Parser: Maybank transfer keluar, AEON DuitNow masuk (+ test). TNG belum ada contoh.
 - [x] Skrin utama: ringkasan bulan ini, tab Transaksi, tab Notifikasi (mentah, tekan lama untuk kongsi, "Proses semula")
 - [x] `eas.json` profil `preview` → APK
-- [x] Disahkan di sini: test, typecheck, bundle JS, prebuild + autolink modul. **Kod Kotlin belum dicompile** (tiada Android SDK di sini) — build EAS pertama akan sahkan.
+- [x] Disahkan di sini: test, typecheck, bundle JS, prebuild + autolink modul. Build EAS pertama (preview APK 1.0.0) berjaya 5 Dis 2026 — Kotlin compile OK.
 
 ## Seterusnya
-- [ ] Build APK pertama dengan EAS, install, beri "Notification access", uji dengan transaksi sebenar
-- [ ] Baiki apa-apa ralat compile Kotlin dari log EAS
+- [x] Build APK pertama dengan EAS (expo.dev → Build from GitHub, profil `preview`)
+- [ ] Install, beri "Notification access", uji dengan transaksi sebenar
 - [ ] Kumpul teks penuh notifikasi (tab Notifikasi → kongsi) → `docs/notification-samples.md` → laras parser
 - [ ] Lebih contoh: Maybank (duit masuk, kad, bil), AEON (keluar, kad), TNG (semua)
 - [ ] Padankan pindahan dalaman (Maybank → AEON jumlah sama, < 10 min) supaya tak dikira belanja
