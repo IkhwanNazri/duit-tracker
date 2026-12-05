@@ -7,7 +7,7 @@
     "icon": "./assets/icon.png",
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#0E2A66",
+        "backgroundColor": "#2F5BEA",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -25,11 +25,10 @@
         "expo-font",
         {
           "fonts": [
-            "./assets/fonts/BricolageGrotesque_700Bold.ttf",
-            "./assets/fonts/BricolageGrotesque_800ExtraBold.ttf",
-            "./assets/fonts/Manrope_500Medium.ttf",
-            "./assets/fonts/Manrope_600SemiBold.ttf",
-            "./assets/fonts/Manrope_700Bold.ttf"
+            "./assets/fonts/PlusJakartaSans_500Medium.ttf",
+            "./assets/fonts/PlusJakartaSans_600SemiBold.ttf",
+            "./assets/fonts/PlusJakartaSans_700Bold.ttf",
+            "./assets/fonts/PlusJakartaSans_800ExtraBold.ttf"
           ]
         }
       ]

@@ -11,10 +11,12 @@ Kemas kini fail ini di akhir setiap sesi: apa siap, apa seterusnya, isu terbuka.
 - [x] Pindahan sendiri: padanan pasangan (15 min) + nama pemilik (Tetapan); tak dikira dalam jumlah bulanan
 - [x] Sasaran simpanan/hutang: kira perlu sebulan, baki, bulan tinggal; tambah manual; auto-link guna kata kunci notifikasi
 - [x] Kalkulator USD → RM: kadar terkini (open.er-api.com) + simpan offline + caj bank %
-- [x] UI baru navy + kuning, font Bricolage Grotesque + Manrope (baiki label terpotong di ColorOS), 4 tab
+- [x] UI v3 ikut gaya app Sistem Pegawai Bertugas: header gradient biru, kad gradient, ikon, nav terapung + butang tengah, font Plus Jakarta Sans
+- [x] Kad baki boleh slide (Maybank / AEON / TNG) dengan butang edit baki; baki dikemas kini auto dari notifikasi
+- [x] Sasaran gaya Savings Pot AEON: gambar (emoji), grid kad, sheet butiran
 
 ## Seterusnya
-- [ ] Build APK baru (preview) dan uji UI v2 di phone
+- [ ] Build APK baru (preview) dan uji UI v3 di phone (belum dilihat secara visual — semak susun atur di skrin sebenar)
 - [ ] Contoh notifikasi Savings Pot AEON (masuk/keluar pot) → parser + auto-link sasaran
 - [ ] Contoh lain: Maybank kad/bil/QR, TNG bayaran merchant/tol
 - [ ] Kategori auto + edit manual

@@ -5,14 +5,17 @@ import {
   addManualGoalEntry,
   deleteGoal,
   getAccountSummaries,
+  getBalances,
   getGoals,
   getMonthSummary,
   getRawNotifications,
   getSetting,
   getTransactions,
   insertGoal,
+  setBalance,
   setSetting,
   updateGoal,
+  type AccountBalance,
   type AccountSummary,
   type GoalDraft,
   type GoalRow,
@@ -27,11 +30,13 @@ import {
   recomputeInternalTransfers,
   relinkGoal,
 } from "../lib/ingest";
+import type { Source } from "../lib/parsers";
 import { isPermissionGranted, onNotification } from "../modules/notification-listener/src";
 
 type Ledger = {
   summary: MonthSummary;
   accounts: AccountSummary[];
+  balances: AccountBalance[];
   transactions: TransactionRow[];
   raw: RawNotificationRow[];
   goals: GoalRow[];
@@ -44,6 +49,7 @@ type Ledger = {
   removeGoal: (id: number) => Promise<void>;
   addToGoal: (id: number, amountSen: number) => Promise<void>;
   reprocessAll: () => Promise<void>;
+  saveBalance: (source: Source, amountSen: number) => Promise<void>;
 };
 
 const LedgerContext = createContext<Ledger | null>(null);
@@ -58,6 +64,7 @@ export const LedgerProvider = ({ children }: { children: ReactNode }) => {
   const db = useSQLiteContext();
   const [summary, setSummary] = useState<MonthSummary>({ inSen: 0, outSen: 0, internalCount: 0 });
   const [accounts, setAccounts] = useState<AccountSummary[]>([]);
+  const [balances, setBalances] = useState<AccountBalance[]>([]);
   const [transactions, setTransactions] = useState<TransactionRow[]>([]);
   const [raw, setRaw] = useState<RawNotificationRow[]>([]);
   const [goals, setGoals] = useState<GoalRow[]>([]);
@@ -67,9 +74,10 @@ export const LedgerProvider = ({ children }: { children: ReactNode }) => {
   const busy = useRef(false);
 
   const load = useCallback(async () => {
-    const [s, a, t, r, g, name] = await Promise.all([
+    const [s, a, b, t, r, g, name] = await Promise.all([
       getMonthSummary(db),
       getAccountSummaries(db),
+      getBalances(db),
       getTransactions(db),
       getRawNotifications(db),
       getGoals(db),
@@ -77,6 +85,7 @@ export const LedgerProvider = ({ children }: { children: ReactNode }) => {
     ]);
     setSummary(s);
     setAccounts(a);
+    setBalances(b);
     setTransactions(t);
     setRaw(r);
     setGoals(g);
@@ -150,10 +159,19 @@ export const LedgerProvider = ({ children }: { children: ReactNode }) => {
     await load();
   }, [db, load]);
 
+  const saveBalance = useCallback(
+    async (source: Source, amountSen: number) => {
+      await setBalance(db, source, amountSen);
+      await load();
+    },
+    [db, load],
+  );
+
   const value = useMemo<Ledger>(
     () => ({
       summary,
       accounts,
+      balances,
       transactions,
       raw,
       goals,
@@ -166,8 +184,9 @@ export const LedgerProvider = ({ children }: { children: ReactNode }) => {
       removeGoal,
       addToGoal,
       reprocessAll,
+      saveBalance,
     }),
-    [summary, accounts, transactions, raw, goals, ownerName, hasPermission, refreshing, refresh, saveOwnerName, saveGoal, removeGoal, addToGoal, reprocessAll],
+    [summary, accounts, balances, transactions, raw, goals, ownerName, hasPermission, refreshing, refresh, saveOwnerName, saveGoal, removeGoal, addToGoal, reprocessAll, saveBalance],
   );
 
   return <LedgerContext.Provider value={value}>{children}</LedgerContext.Provider>;

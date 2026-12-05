@@ -9,8 +9,9 @@ Read `docs/PRD.md` for scope and `docs/PROGRESS.md` for where work stopped. **Up
 - `expo-sqlite` (on-device, no backend)
 - Local native module `modules/notification-listener` (Kotlin, Expo Modules API)
 - Build: EAS Build `preview` profile → APK (no Android Studio needed)
-- No Expo Router: 4 screens switched by a custom bottom `TabBar` (fewer native deps). Revisit if screens need deep links or stacks.
-- Fonts embedded by the `expo-font` plugin from `assets/fonts` (Bricolage Grotesque + Manrope). Always set `fontFamily` from `lib/theme.ts` — never `fontWeight` (Oppo/ColorOS truncates bold system text).
+- No Expo Router: 5 screens switched by a floating `TabBar` with a raised centre button (USD → RM). Revisit if screens need deep links or stacks.
+- Look: blue gradient header + glossy gradient cards, modelled on the user's Sistem Pegawai Bertugas app. Icons everywhere (`@expo/vector-icons` Ionicons via `Icon`/`IconCircle`), little text. `expo-linear-gradient` for gradients; goal pictures are emoji on tinted tiles (like AEON Savings Pots).
+- Fonts embedded by the `expo-font` plugin from `assets/fonts` (Plus Jakarta Sans). Always set `fontFamily` from `lib/theme.ts` — never `fontWeight` (Oppo/ColorOS truncates bold system text).
 
 ## Commands
 - `npm test` — vitest (parsers and formatters must have tests)
@@ -21,11 +22,11 @@ Read `docs/PRD.md` for scope and `docs/PROGRESS.md` for where work stopped. **Up
 
 ## Structure
 - `App.tsx` — providers (SafeArea, SQLite, Ledger) + tab switch
-- `screens/` — `DashboardScreen` (Utama), `TransactionsScreen` (transaksi + notifikasi mentah), `SavingsScreen` (sasaran simpanan/hutang), `CalculatorScreen` (USD → RM)
-- `components/` — `LedgerContext` (all data + actions), `ui.tsx` (Txt, Card, Button, Field…), `TabBar`, `TransactionItem`
+- `screens/` — `DashboardScreen` (Utama: balance carousel, tiles, recent), `TransactionsScreen` (transaksi + notifikasi mentah), `SavingsScreen` (pots simpanan/hutang), `CalculatorScreen` (USD → RM), `SettingsScreen`
+- `components/` — `LedgerContext` (all data + actions), `ui.tsx` (Txt, Icon, Card, GradientCard, Sheet, Button, Field…), `TabBar` (+ `TAB_BAR_SPACE` bottom padding), `BalanceCarousel`, `ScreenBackground`, `TransactionItem`
 - `lib/theme.ts` — colours (navy + yellow), fonts, account brand colours
 - `lib/parsers/` — one parser per source, tests in `parsers.test.ts`; bump `PARSER_VERSION` on any change (app rebuilds transactions)
-- `lib/db.ts` — schema v2 (transactions, raw_notifications, goals, goal_entries, settings), queries
+- `lib/db.ts` — schema v3 (transactions, raw_notifications, goals (+icon), goal_entries, settings, balances), queries. Balance = user-entered amount + transactions on that account since it was set.
 - `lib/ingest.ts` — drain native queue → raw → parse → transactions → own-transfer detection → goal auto-link
 - `lib/internal.ts` — own-account transfer detection; `lib/goals.ts` — goal maths; `lib/fx.ts` — USD/MYR rate
 - `modules/notification-listener/` — Kotlin service writes matched notifications to a JSONL queue file (works while the app is closed)

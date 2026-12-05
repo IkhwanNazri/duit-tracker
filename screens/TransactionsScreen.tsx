@@ -1,12 +1,15 @@
 import { useMemo, useState } from "react";
 import { Pressable, RefreshControl, ScrollView, SectionList, Share, StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLedger } from "../components/LedgerContext";
 import { TransactionItem } from "../components/TransactionItem";
-import { Chip, Pill, Segmented, SourceBadge, Txt } from "../components/ui";
+import { ScreenBackground } from "../components/ScreenBackground";
+import { TAB_BAR_SPACE } from "../components/TabBar";
+import { Chip, IconCircle, Pill, Segmented, SourceBadge, Txt, type IconName } from "../components/ui";
 import type { RawNotificationRow, TransactionRow } from "../lib/db";
 import { formatDateTime, formatDayLabel, formatRM } from "../lib/format";
 import type { Source } from "../lib/parsers";
-import { colors, radius, SOURCES, sourceStyle, space } from "../lib/theme";
+import { colors, radius, shadow, SOURCES, sourceStyle, space } from "../lib/theme";
 
 type View_ = "transaksi" | "notifikasi";
 type Filter = "semua" | Source;
@@ -20,17 +23,16 @@ const groupByDay = (items: TransactionRow[]) => {
   return [...groups.entries()].map(([title, data]) => ({ title, data }));
 };
 
-const rawResult = (r: RawNotificationRow) => {
+const rawResult = (r: RawNotificationRow): { label: string; bg: string; fg: string; icon: IconName } => {
   if (r.direction === null || r.amount_sen === null) {
-    return { label: "Bukan transaksi / belum dikenali", bg: colors.navySoft, fg: colors.muted };
+    return { label: "Belum dikenali", bg: colors.bg, fg: colors.muted, icon: "help-circle" };
   }
-  const account = r.source ? sourceStyle[r.source].label : "";
   if (r.is_internal) {
-    return { label: `Pindahan sendiri ${formatRM(r.amount_sen)} · ${account}`, bg: colors.navySoft, fg: colors.navy };
+    return { label: `Pindahan sendiri ${formatRM(r.amount_sen)}`, bg: colors.blueSoft, fg: colors.blue, icon: "swap-horizontal" };
   }
   return r.direction === "in"
-    ? { label: `↓ Masuk ${formatRM(r.amount_sen)} ke ${account}`, bg: colors.inSoft, fg: colors.in }
-    : { label: `↑ Keluar ${formatRM(r.amount_sen)} dari ${account}`, bg: colors.outSoft, fg: colors.out };
+    ? { label: `Masuk ${formatRM(r.amount_sen)}`, bg: colors.greenSoft, fg: colors.green, icon: "arrow-down-circle" }
+    : { label: `Keluar ${formatRM(r.amount_sen)}`, bg: colors.outSoft, fg: colors.out, icon: "arrow-up-circle" };
 };
 
 const RawItem = ({ item }: { item: RawNotificationRow }) => {
@@ -50,12 +52,13 @@ const RawItem = ({ item }: { item: RawNotificationRow }) => {
       <Txt variant="body" color={colors.ink}>
         {item.text}
       </Txt>
-      <Pill label={result.label} bg={result.bg} fg={result.fg} />
+      <Pill icon={result.icon} label={result.label} bg={result.bg} fg={result.fg} />
     </Pressable>
   );
 };
 
 export const TransactionsScreen = () => {
+  const insets = useSafeAreaInsets();
   const { transactions, raw, refreshing, refresh } = useLedger();
   const [view, setView] = useState<View_>("transaksi");
   const [filter, setFilter] = useState<Filter>("semua");
@@ -68,14 +71,17 @@ export const TransactionsScreen = () => {
 
   return (
     <View style={styles.screen}>
-      <View style={styles.header}>
-        <Txt variant="title">Transaksi</Txt>
+      <ScreenBackground height={260} />
+      <View style={[styles.header, { paddingTop: insets.top + space.lg }]}>
+        <Txt variant="title" color={colors.white}>
+          Transaksi
+        </Txt>
         <Segmented
           value={view}
           onChange={setView}
           options={[
-            { value: "transaksi", label: "Transaksi" },
-            { value: "notifikasi", label: "Notifikasi bank" },
+            { value: "transaksi", label: "Transaksi", icon: "list" },
+            { value: "notifikasi", label: "Notifikasi", icon: "notifications" },
           ]}
         />
       </View>
@@ -106,9 +112,12 @@ export const TransactionsScreen = () => {
             </View>
           )}
           ListEmptyComponent={
-            <Txt variant="body" color={colors.muted} style={styles.empty}>
-              Belum ada transaksi.
-            </Txt>
+            <View style={styles.empty}>
+              <IconCircle name="receipt-outline" />
+              <Txt variant="label" color={colors.muted}>
+                Belum ada transaksi
+              </Txt>
+            </View>
           }
         />
       ) : (
@@ -119,14 +128,17 @@ export const TransactionsScreen = () => {
           contentContainerStyle={styles.list}
           renderSectionHeader={() => (
             <Txt variant="caption" color={colors.muted} style={styles.dayHeader}>
-              Notifikasi bank yang ditangkap. Tekan lama untuk kongsi teks (hantar kepada Claude jika belum dikenali).
+              Tekan lama untuk kongsi
             </Txt>
           )}
           renderItem={({ item }) => <RawItem item={item} />}
           ListEmptyComponent={
-            <Txt variant="body" color={colors.muted} style={styles.empty}>
-              Belum ada notifikasi bank.
-            </Txt>
+            <View style={styles.empty}>
+              <IconCircle name="notifications-outline" />
+              <Txt variant="label" color={colors.muted}>
+                Belum ada notifikasi bank
+              </Txt>
+            </View>
           }
         />
       )}
@@ -137,26 +149,26 @@ export const TransactionsScreen = () => {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   header: { paddingHorizontal: space.lg, paddingTop: space.lg, gap: space.md },
-  list: { padding: space.lg, paddingBottom: space.xxl },
+  list: { padding: space.lg, paddingBottom: TAB_BAR_SPACE },
   filters: { gap: space.sm, paddingBottom: space.sm },
   dayHeader: { marginTop: space.md, marginBottom: space.sm },
   itemCard: {
     backgroundColor: colors.card,
-    borderRadius: radius.md,
-    paddingHorizontal: space.md,
+    borderRadius: radius.lg,
+    paddingHorizontal: space.lg,
     marginBottom: space.sm,
-    borderWidth: 1,
-    borderColor: colors.line,
+    ...shadow,
+    shadowOpacity: 0.05,
   },
   raw: {
     backgroundColor: colors.card,
-    borderRadius: radius.md,
-    padding: space.md,
+    borderRadius: radius.lg,
+    padding: space.lg,
     gap: 6,
     marginBottom: space.sm,
-    borderWidth: 1,
-    borderColor: colors.line,
+    ...shadow,
+    shadowOpacity: 0.05,
   },
   rawHeader: { flexDirection: "row", alignItems: "center", gap: space.sm },
-  empty: { textAlign: "center", marginTop: space.xxl },
+  empty: { alignItems: "center", gap: space.sm, marginTop: space.xxl },
 });

@@ -1,11 +1,14 @@
 import { useSQLiteContext } from "expo-sqlite";
 import { useCallback, useEffect, useState } from "react";
 import { ScrollView, StyleSheet, TextInput, View } from "react-native";
-import { Button, Card, Chip, Field, Txt } from "../components/ui";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ScreenBackground } from "../components/ScreenBackground";
+import { TAB_BAR_SPACE } from "../components/TabBar";
+import { Button, Card, Chip, Field, GradientCard, Icon, IconCircle, Txt } from "../components/ui";
 import { getSetting, setSetting } from "../lib/db";
 import { formatDateTime, formatRM } from "../lib/format";
 import { fetchUsdMyr, usdToSen } from "../lib/fx";
-import { colors, fonts, radius, space } from "../lib/theme";
+import { colors, fonts, gradients, radius, space } from "../lib/theme";
 
 const QUICK_USD = [20, 100, 200];
 const FEES = [0, 1, 2];
@@ -17,6 +20,7 @@ const parseNumber = (value: string): number | null => {
 
 export const CalculatorScreen = () => {
   const db = useSQLiteContext();
+  const insets = useSafeAreaInsets();
   const [usd, setUsd] = useState("20");
   const [rate, setRate] = useState("");
   const [updatedAt, setUpdatedAt] = useState<number | null>(null);
@@ -64,15 +68,19 @@ export const CalculatorScreen = () => {
   const feeSen = ready ? totalSen - usdToSen(usdValue, rateValue, 0) : 0;
 
   return (
-    <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      <Txt variant="title">USD → RM</Txt>
-      <Txt variant="body" color={colors.muted}>
-        Kira kos langganan (Claude, ChatGPT dan lain-lain) dalam ringgit, termasuk caj kad luar negara.
-      </Txt>
+    <View style={{ flex: 1 }}>
+    <ScreenBackground height={360} />
+    <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top + space.lg }]} keyboardShouldPersistTaps="handled">
+      <View style={styles.titleRow}>
+        <Txt variant="title" color={colors.white} style={{ flex: 1 }}>
+          USD → RM
+        </Txt>
+        <Icon name="globe-outline" size={26} color={colors.white} />
+      </View>
 
-      <View style={styles.converter}>
-        <Txt variant="label" color="#B8C4E0">
-          Harga dalam USD
+      <GradientCard colors={gradients.hero} style={{ gap: space.md }}>
+        <Txt variant="label" color="rgba(255,255,255,0.8)">
+          Harga (USD)
         </Txt>
         <View style={styles.usdRow}>
           <Txt variant="display" color={colors.yellow}>
@@ -84,7 +92,7 @@ export const CalculatorScreen = () => {
             keyboardType="decimal-pad"
             style={styles.usdInput}
             placeholder="0"
-            placeholderTextColor="#5C6E99"
+            placeholderTextColor="rgba(255,255,255,0.5)"
             selectionColor={colors.yellow}
           />
         </View>
@@ -95,9 +103,12 @@ export const CalculatorScreen = () => {
         </View>
 
         <View style={styles.resultBox}>
-          <Txt variant="caption" color={colors.navy}>
-            Anggaran ditolak dari akaun
-          </Txt>
+          <View style={styles.titleRow}>
+            <Icon name="cash-outline" size={16} color={colors.blueInk} />
+            <Txt variant="caption" color={colors.blueInk}>
+              Anggaran ditolak
+            </Txt>
+          </View>
           <Txt variant="display" color={colors.navyDeep}>
             {ready ? formatRM(totalSen) : "—"}
           </Txt>
@@ -107,9 +118,13 @@ export const CalculatorScreen = () => {
             </Txt>
           ) : null}
         </View>
-      </View>
+      </GradientCard>
 
       <Card style={{ gap: space.md }}>
+        <View style={styles.titleRow}>
+          <IconCircle name="stats-chart" size={36} />
+          <Txt variant="heading">Kadar & caj</Txt>
+        </View>
         <Field
           label="Kadar 1 USD = RM"
           value={rate}
@@ -117,18 +132,18 @@ export const CalculatorScreen = () => {
           keyboardType="decimal-pad"
           hint={
             status === "loading"
-              ? "Mengambil kadar terkini…"
+              ? "Mengambil kadar…"
               : status === "offline"
-                ? "Tak dapat kadar terkini (offline). Guna kadar simpanan atau isi sendiri."
+                ? "Offline — guna kadar tersimpan"
                 : updatedAt
-                  ? `Kadar pasaran, dikemas kini ${formatDateTime(updatedAt)}. Kadar bank biasanya sedikit lain.`
-                  : "Isi kadar sendiri."
+                  ? `Kadar pasaran · ${formatDateTime(updatedAt)}`
+                  : "Isi kadar sendiri"
           }
         />
-        <Button kind="secondary" label="Ambil kadar terkini" onPress={() => void refreshRate()} />
+        <Button kind="secondary" icon="refresh" label="Kadar terkini" onPress={() => void refreshRate()} />
 
         <Txt variant="label" color={colors.muted}>
-          Caj transaksi luar negara
+          Caj kad luar negara
         </Txt>
         <View style={styles.quick}>
           {FEES.map((f) => (
@@ -136,16 +151,17 @@ export const CalculatorScreen = () => {
           ))}
         </View>
         <Txt variant="caption" color={colors.faint}>
-          Kad debit AEON Bank: caj luar negara sekitar 1%. Semak caj kad anda dalam app bank.
+          Kad debit AEON ~1%
         </Txt>
       </Card>
     </ScrollView>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  content: { padding: space.lg, paddingBottom: space.xxl, gap: space.md },
-  converter: { backgroundColor: colors.navy, borderRadius: radius.lg, padding: space.xl, gap: space.md },
+  content: { padding: space.lg, paddingBottom: TAB_BAR_SPACE, gap: space.lg },
+  titleRow: { flexDirection: "row", alignItems: "center", gap: space.sm },
   usdRow: { flexDirection: "row", alignItems: "center", gap: space.sm },
   usdInput: {
     flex: 1,

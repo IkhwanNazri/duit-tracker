@@ -3,7 +3,7 @@ import type { GoalKind } from "./goals";
 import type { Direction, Source } from "./parsers";
 
 export const DATABASE_NAME = "duit.db";
-const DATABASE_VERSION = 2;
+const DATABASE_VERSION = 3;
 
 export const migrateDbIfNeeded = async (db: SQLiteDatabase): Promise<void> => {
   await db.execAsync("PRAGMA foreign_keys = ON");
@@ -65,6 +65,17 @@ export const migrateDbIfNeeded = async (db: SQLiteDatabase): Promise<void> => {
         transaction_id INTEGER REFERENCES transactions(id) ON DELETE CASCADE,
         created_at INTEGER NOT NULL,
         UNIQUE (goal_id, transaction_id)
+      );
+    `);
+  }
+
+  if (current < 3) {
+    await db.execAsync(`
+      ALTER TABLE goals ADD COLUMN icon TEXT;
+      CREATE TABLE balances (
+        source TEXT PRIMARY KEY NOT NULL,
+        amount_sen INTEGER NOT NULL,
+        set_at INTEGER NOT NULL
       );
     `);
   }
@@ -180,6 +191,7 @@ export type GoalRow = {
   initial_sen: number;
   months: number;
   keyword: string | null;
+  icon: string | null;
   created_at: number;
   entries_sen: number;
   auto_count: number;
@@ -192,6 +204,7 @@ export type GoalDraft = {
   initialSen: number;
   months: number;
   keyword: string | null;
+  icon: string | null;
 };
 
 export const getGoals = (db: SQLiteDatabase) =>
@@ -204,14 +217,15 @@ export const getGoals = (db: SQLiteDatabase) =>
 
 export const insertGoal = async (db: SQLiteDatabase, d: GoalDraft): Promise<number> => {
   const result = await db.runAsync(
-    `INSERT INTO goals (name, kind, target_sen, initial_sen, months, keyword, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO goals (name, kind, target_sen, initial_sen, months, keyword, icon, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
     d.name,
     d.kind,
     d.targetSen,
     d.initialSen,
     d.months,
     d.keyword,
+    d.icon,
     Date.now(),
   );
   return result.lastInsertRowId;
@@ -219,7 +233,7 @@ export const insertGoal = async (db: SQLiteDatabase, d: GoalDraft): Promise<numb
 
 export const updateGoal = (db: SQLiteDatabase, id: number, d: GoalDraft) =>
   db.runAsync(
-    `UPDATE goals SET name = ?, kind = ?, target_sen = ?, initial_sen = ?, months = ?, keyword = ?
+    `UPDATE goals SET name = ?, kind = ?, target_sen = ?, initial_sen = ?, months = ?, keyword = ?, icon = ?
      WHERE id = ?`,
     d.name,
     d.kind,
@@ -227,6 +241,7 @@ export const updateGoal = (db: SQLiteDatabase, id: number, d: GoalDraft) =>
     d.initialSen,
     d.months,
     d.keyword,
+    d.icon,
     id,
   );
 
@@ -236,6 +251,38 @@ export const addManualGoalEntry = (db: SQLiteDatabase, goalId: number, amountSen
   db.runAsync(
     "INSERT INTO goal_entries (goal_id, amount_sen, note, created_at) VALUES (?, ?, 'manual', ?)",
     goalId,
+    amountSen,
+    Date.now(),
+  );
+
+// ---------- Account balances ----------
+
+export type AccountBalance = {
+  source: Source;
+  /** Null until the user sets a starting balance for this account. */
+  balanceSen: number | null;
+  setAt: number | null;
+};
+
+/**
+ * Current balance per account = the balance the user entered + every transaction on that
+ * account since then (own transfers included: the money really moved on that account).
+ */
+export const getBalances = async (db: SQLiteDatabase): Promise<AccountBalance[]> => {
+  const rows = await db.getAllAsync<{ source: Source; amount_sen: number; set_at: number; net_sen: number | null }>(
+    `SELECT b.source, b.amount_sen, b.set_at,
+       (SELECT SUM(CASE WHEN t.direction = 'in' THEN t.amount_sen ELSE -t.amount_sen END)
+        FROM transactions t WHERE t.source = b.source AND t.occurred_at > b.set_at) AS net_sen
+     FROM balances b`,
+  );
+  return rows.map((r) => ({ source: r.source, balanceSen: r.amount_sen + (r.net_sen ?? 0), setAt: r.set_at }));
+};
+
+export const setBalance = (db: SQLiteDatabase, source: Source, amountSen: number) =>
+  db.runAsync(
+    `INSERT INTO balances (source, amount_sen, set_at) VALUES (?, ?, ?)
+     ON CONFLICT(source) DO UPDATE SET amount_sen = excluded.amount_sen, set_at = excluded.set_at`,
+    source,
     amountSen,
     Date.now(),
   );

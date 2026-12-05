@@ -1,8 +1,12 @@
-export type TabKey = "utama" | "transaksi" | "simpanan" | "kalkulator";
+import type { IconName } from "../components/ui";
 
-export const TABS: { key: TabKey; label: string }[] = [
-  { key: "utama", label: "Utama" },
-  { key: "transaksi", label: "Transaksi" },
-  { key: "simpanan", label: "Simpanan" },
-  { key: "kalkulator", label: "USD → RM" },
+export type TabKey = "utama" | "transaksi" | "kalkulator" | "simpanan" | "tetapan";
+
+/** The middle tab is drawn as the raised round button. */
+export const TABS: { key: TabKey; label: string; icon: IconName; iconActive: IconName }[] = [
+  { key: "utama", label: "Utama", icon: "home-outline", iconActive: "home" },
+  { key: "transaksi", label: "Transaksi", icon: "swap-vertical-outline", iconActive: "swap-vertical" },
+  { key: "kalkulator", label: "USD → RM", icon: "calculator-outline", iconActive: "calculator" },
+  { key: "simpanan", label: "Simpanan", icon: "wallet-outline", iconActive: "wallet" },
+  { key: "tetapan", label: "Tetapan", icon: "settings-outline", iconActive: "settings" },
 ];
