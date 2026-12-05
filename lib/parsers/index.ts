@@ -3,7 +3,7 @@ import { parseMaybank } from "./maybank";
 import { parseTng } from "./tng";
 import type { NotificationInput, ParsedTransaction, Parser, Source } from "./types";
 
-export type { NotificationInput, ParsedTransaction, Source } from "./types";
+export type { Direction, NotificationInput, ParsedTransaction, Source } from "./types";
 
 const parsers: Record<Source, Parser> = {
   maybank: parseMaybank,

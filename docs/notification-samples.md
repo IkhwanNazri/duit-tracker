@@ -2,7 +2,7 @@
 
 Teks sebenar dari phone (nama dan nombor akaun dikaburkan). Setiap contoh baru → tambah test di `lib/parsers/parsers.test.ts`.
 
-Nota: contoh di bawah diambil dari skrin dan **terpotong** (`...`). MacroDroid biasanya dapat teks penuh — bila dah setup, salin teks penuh ke sini.
+Nota: contoh di bawah diambil dari skrin dan **terpotong** (`...`). App simpan teks penuh (big text). Bila app dah jalan, buka tab "Notifikasi", tekan lama dan kongsi teks penuh untuk ditambah di sini.
 
 ## Maybank (MAE)
 App label: `MAE`

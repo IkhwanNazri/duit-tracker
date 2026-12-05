@@ -4,23 +4,25 @@ Kemas kini fail ini di akhir setiap sesi: apa siap, apa seterusnya, isu terbuka.
 
 ## Siap
 - [x] CLAUDE.md, PRD, PROGRESS
-- [x] Scaffold Next.js 16 + TypeScript + Tailwind 4 + zod + vitest
-- [x] Webhook `POST /api/webhook/notification` (Bearer `WEBHOOK_SECRET`, zod) — belum simpan ke DB
+- [x] Tukar dari Next.js ke Expo (SDK 58) — app Android sahaja, data dalam SQLite
+- [x] Modul native `modules/notification-listener`: service tangkap notifikasi bank → queue fail → JS ambil
 - [x] Parser: Maybank transfer keluar, AEON DuitNow masuk (+ test). TNG belum ada contoh.
-- [x] `docs/notification-samples.md` dengan contoh pertama (terpotong)
+- [x] Skrin utama: ringkasan bulan ini, tab Transaksi, tab Notifikasi (mentah, tekan lama untuk kongsi, "Proses semula")
+- [x] `eas.json` profil `preview` → APK
+- [x] Disahkan di sini: test, typecheck, bundle JS, prebuild + autolink modul. **Kod Kotlin belum dicompile** (tiada Android SDK di sini) — build EAS pertama akan sahkan.
 
 ## Seterusnya
-- [ ] Deploy Vercel, set env `WEBHOOK_SECRET`
-- [ ] Setup MacroDroid → POST `{ app, title, text, postedAt }` ke webhook; salin teks **penuh** ke samples
-- [ ] Kumpul lebih contoh: Maybank (duit masuk, kad, bil), AEON (keluar, kad), TNG (semua)
-- [ ] Setup Supabase (schema: accounts, transactions, categories, goals, subscriptions, raw_notifications)
-- [ ] Simpan notifikasi mentah + transaksi ke Supabase
-- [ ] Padankan pindahan dalaman (Maybank → AEON jumlah sama, < 10 min)
-- [ ] Senarai transaksi
-- [ ] Dashboard
+- [ ] Build APK pertama dengan EAS, install, beri "Notification access", uji dengan transaksi sebenar
+- [ ] Baiki apa-apa ralat compile Kotlin dari log EAS
+- [ ] Kumpul teks penuh notifikasi (tab Notifikasi → kongsi) → `docs/notification-samples.md` → laras parser
+- [ ] Lebih contoh: Maybank (duit masuk, kad, bil), AEON (keluar, kad), TNG (semua)
+- [ ] Padankan pindahan dalaman (Maybank → AEON jumlah sama, < 10 min) supaya tak dikira belanja
+- [ ] Kategori auto + edit manual
+- [ ] Tambah transaksi manual (tunai)
 - [ ] Matlamat simpanan (Kahwin RM15k)
 - [ ] Tracker langganan
 
 ## Isu terbuka
 - Perlu sahkan setiap app bank hantar notifikasi untuk semua transaksi.
-- Contoh notifikasi sekarang terpotong; regex mungkin perlu dilaras bila dapat teks penuh.
+- Sesetengah phone (Xiaomi/Oppo/Vivo) matikan app di latar — mungkin perlu benarkan "Autostart" / buang had bateri untuk Duit Tracker.
+- Kata kunci padanan app (`NotificationStore.DEFAULT_KEYWORDS`) mungkin perlu dilaras bila tahu nama pakej sebenar AEON.

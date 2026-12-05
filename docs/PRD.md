@@ -21,14 +21,14 @@ Seorang sahaja (pemilik). Tiada multi-user dalam MVP.
 
 ## Aliran data
 1. App bank hantar notifikasi di Android.
-2. MacroDroid tangkap notifikasi (app: Maybank/MAE, AEON Bank, TNG) dan POST ke `/api/webhook/notification` dengan `{ app, title, text, postedAt }` + Bearer token.
-3. API simpan teks mentah, jalankan parser ikut `app`.
-4. Parser keluarkan: jumlah, arah (masuk/keluar), merchant/penerima, akaun, masa.
-5. Auto-kategori ikut kata kunci merchant (boleh ubah manual).
-6. Dashboard papar data.
+2. `BankNotificationListenerService` (dalam app ini) tangkap notifikasi dari app yang padan (Maybank/MAE, AEON, TNG) dan simpan ke fail queue — jalan walaupun app ditutup.
+3. Bila app dibuka / kembali ke depan / dapat event, JS ambil queue dan simpan teks mentah dalam SQLite.
+4. Parser keluarkan: jumlah, arah (masuk/keluar), penerima/pembayar, kaedah, masa.
+5. Auto-kategori ikut kata kunci (fasa seterusnya; boleh ubah manual).
+6. Skrin utama papar data. Semua data kekal dalam phone.
 
 ## Fungsi MVP
-1. Webhook selamat (Bearer token, zod validation).
+1. Listener notifikasi native + skrin minta kebenaran "Notification access".
 2. Parser Maybank, AEON, TNG + unit test guna contoh notifikasi sebenar.
 3. Senarai transaksi (tapis ikut akaun, kategori, bulan).
 4. Edit kategori transaksi secara manual; transaksi tak berjaya dipecahkan ditanda "perlu semak".
@@ -36,8 +36,8 @@ Seorang sahaja (pemilik). Tiada multi-user dalam MVP.
 6. Dashboard: jumlah masuk/keluar bulan ini, belanja ikut kategori, ikut akaun.
 7. Matlamat simpanan: nama, sasaran, tarikh, progress, jumlah perlu simpan sebulan.
 8. Tracker langganan: Claude, ChatGPT dll. — jumlah, tarikh renew.
-9. Login (Supabase Auth, satu akaun).
-10. PWA supaya boleh install di phone.
+9. Tab "Notifikasi" untuk lihat teks mentah dan kongsi contoh (bantu tulis parser).
+10. APK dibina melalui EAS Build, install terus di phone.
 
 ## Format notifikasi
 Belum dikumpul. Tambah contoh sebenar di `docs/notification-samples.md` (kaburkan nombor akaun) sebelum tulis parser.
@@ -45,6 +45,7 @@ Belum dikumpul. Tambah contoh sebenar di `docs/notification-samples.md` (kaburka
 ## Bukan dalam MVP
 - Sambungan terus ke API bank
 - iPhone
+- Backend / sync ke cloud (data dalam phone sahaja)
 - Multi-user / jual sebagai produk
 - Import PDF statement
 - Kalkulator untung Grab, profit simpanan (fasa 2)
