@@ -21,6 +21,12 @@
     ],
     "plugins": [
       "expo-sqlite"
-    ]
+    ],
+    "owner": "ikhwan23",
+    "extra": {
+      "eas": {
+        "projectId": "a4579f3c-ff4e-45ac-a3e2-da09f0fe1f69"
+      }
+    }
   }
 }
