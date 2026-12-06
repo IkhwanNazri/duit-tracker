@@ -4,23 +4,29 @@ import { AppState } from "react-native";
 import {
   addManualGoalEntry,
   deleteGoal,
+  deleteSubscription,
   getAccountSummaries,
   getBalances,
   getGoals,
   getMonthSummary,
   getRawNotifications,
   getSetting,
+  getSubscriptions,
   getTransactions,
   insertGoal,
+  insertSubscription,
   setBalance,
   setSetting,
   updateGoal,
+  updateSubscription,
   type AccountBalance,
   type AccountSummary,
   type GoalDraft,
   type GoalRow,
   type MonthSummary,
   type RawNotificationRow,
+  type SubscriptionDraft,
+  type SubscriptionRow,
   type TransactionRow,
 } from "../lib/db";
 import {
@@ -31,6 +37,7 @@ import {
   relinkGoal,
 } from "../lib/ingest";
 import type { Source } from "../lib/parsers";
+import { ensureReminderPermission, rescheduleRenewalReminders } from "../lib/reminders";
 import { isPermissionGranted, onNotification } from "../modules/notification-listener/src";
 
 type Ledger = {
@@ -40,6 +47,9 @@ type Ledger = {
   transactions: TransactionRow[];
   raw: RawNotificationRow[];
   goals: GoalRow[];
+  subscriptions: SubscriptionRow[];
+  /** USD→MYR rate and bank fee % used for subscription costs (from the calculator). */
+  fx: { rate: number; feePercent: number };
   ownerName: string;
   hasPermission: boolean;
   refreshing: boolean;
@@ -50,7 +60,11 @@ type Ledger = {
   addToGoal: (id: number, amountSen: number) => Promise<void>;
   reprocessAll: () => Promise<void>;
   saveBalance: (source: Source, amountSen: number) => Promise<void>;
+  saveSubscription: (draft: SubscriptionDraft, id?: number) => Promise<void>;
+  removeSubscription: (id: number) => Promise<void>;
 };
+
+const DEFAULT_RATE = 4.5;
 
 const LedgerContext = createContext<Ledger | null>(null);
 
@@ -68,13 +82,15 @@ export const LedgerProvider = ({ children }: { children: ReactNode }) => {
   const [transactions, setTransactions] = useState<TransactionRow[]>([]);
   const [raw, setRaw] = useState<RawNotificationRow[]>([]);
   const [goals, setGoals] = useState<GoalRow[]>([]);
+  const [subscriptions, setSubscriptions] = useState<SubscriptionRow[]>([]);
+  const [fx, setFx] = useState({ rate: DEFAULT_RATE, feePercent: 1 });
   const [ownerName, setOwnerName] = useState("");
   const [hasPermission, setHasPermission] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const busy = useRef(false);
 
   const load = useCallback(async () => {
-    const [s, a, b, t, r, g, name] = await Promise.all([
+    const [s, a, b, t, r, g, name, subs, rate, fee] = await Promise.all([
       getMonthSummary(db),
       getAccountSummaries(db),
       getBalances(db),
@@ -82,7 +98,14 @@ export const LedgerProvider = ({ children }: { children: ReactNode }) => {
       getRawNotifications(db),
       getGoals(db),
       getSetting(db, "owner_name"),
+      getSubscriptions(db),
+      getSetting(db, "fx_rate"),
+      getSetting(db, "fx_fee_percent"),
     ]);
+    const nextFx = { rate: rate ? Number(rate) : DEFAULT_RATE, feePercent: fee ? Number(fee) : 1 };
+    setSubscriptions(subs);
+    setFx(nextFx);
+    void rescheduleRenewalReminders(subs, nextFx.rate, nextFx.feePercent).catch(() => undefined);
     setSummary(s);
     setAccounts(a);
     setBalances(b);
@@ -167,6 +190,24 @@ export const LedgerProvider = ({ children }: { children: ReactNode }) => {
     [db, load],
   );
 
+  const saveSubscription = useCallback(
+    async (draft: SubscriptionDraft, id?: number) => {
+      if (id === undefined) await insertSubscription(db, draft);
+      else await updateSubscription(db, id, draft);
+      await ensureReminderPermission().catch(() => false);
+      await load();
+    },
+    [db, load],
+  );
+
+  const removeSubscription = useCallback(
+    async (id: number) => {
+      await deleteSubscription(db, id);
+      await load();
+    },
+    [db, load],
+  );
+
   const value = useMemo<Ledger>(
     () => ({
       summary,
@@ -175,6 +216,8 @@ export const LedgerProvider = ({ children }: { children: ReactNode }) => {
       transactions,
       raw,
       goals,
+      subscriptions,
+      fx,
       ownerName,
       hasPermission,
       refreshing,
@@ -185,8 +228,31 @@ export const LedgerProvider = ({ children }: { children: ReactNode }) => {
       addToGoal,
       reprocessAll,
       saveBalance,
+      saveSubscription,
+      removeSubscription,
     }),
-    [summary, accounts, balances, transactions, raw, goals, ownerName, hasPermission, refreshing, refresh, saveOwnerName, saveGoal, removeGoal, addToGoal, reprocessAll, saveBalance],
+    [
+      summary,
+      accounts,
+      balances,
+      transactions,
+      raw,
+      goals,
+      subscriptions,
+      fx,
+      ownerName,
+      hasPermission,
+      refreshing,
+      refresh,
+      saveOwnerName,
+      saveGoal,
+      removeGoal,
+      addToGoal,
+      reprocessAll,
+      saveBalance,
+      saveSubscription,
+      removeSubscription,
+    ],
   );
 
   return <LedgerContext.Provider value={value}>{children}</LedgerContext.Provider>;

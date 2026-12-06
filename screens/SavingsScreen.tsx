@@ -3,6 +3,7 @@ import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-nati
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLedger } from "../components/LedgerContext";
 import { ScreenBackground } from "../components/ScreenBackground";
+import { SubscriptionsSection } from "../components/SubscriptionsSection";
 import { TAB_BAR_SPACE } from "../components/TabBar";
 import {
   Button,
@@ -166,6 +167,7 @@ export const SavingsScreen = () => {
   const { goals, saveGoal, removeGoal, addToGoal } = useLedger();
   const [editing, setEditing] = useState<{ id?: number; form: FormState } | null>(null);
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [section, setSection] = useState<"sasaran" | "langganan">("sasaran");
   const [amount, setAmount] = useState("");
   const selected = goals.find((g) => g.id === selectedId) ?? null;
 
@@ -216,9 +218,22 @@ export const SavingsScreen = () => {
           <Txt variant="title" color={colors.white} style={{ flex: 1 }}>
             Simpanan
           </Txt>
-          <IconButton name="add" onPress={() => setEditing({ form: emptyForm })} />
+          {section === "sasaran" ? <IconButton name="add" onPress={() => setEditing({ form: emptyForm })} /> : null}
         </View>
 
+        <Segmented
+          value={section}
+          onChange={setSection}
+          options={[
+            { value: "sasaran", label: "Sasaran", icon: "flag" },
+            { value: "langganan", label: "Langganan", icon: "repeat" },
+          ]}
+        />
+
+        {section === "langganan" ? (
+          <SubscriptionsSection />
+        ) : (
+        <>
         <GradientCard colors={gradients.hero} style={{ gap: space.sm }}>
           <View style={styles.row}>
             <Icon name="wallet" size={18} color={colors.yellow} />
@@ -254,6 +269,8 @@ export const SavingsScreen = () => {
             </Txt>
           </Pressable>
         </View>
+        </>
+        )}
       </ScrollView>
 
       <Sheet visible={selected !== null} onClose={() => setSelectedId(null)} title={selected?.name ?? ""}>

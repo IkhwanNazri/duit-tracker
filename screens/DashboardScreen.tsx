@@ -9,6 +9,7 @@ import { TransactionItem } from "../components/TransactionItem";
 import { Card, Icon, IconButton, IconCircle, ProgressBar, Txt } from "../components/ui";
 import { formatRM, formatRMShort, MONTHS } from "../lib/format";
 import { goalProgress } from "../lib/goals";
+import { daysUntil, monthlySen, nextRenewal } from "../lib/subscriptions";
 import { colors, gradients, radius, shadow, space } from "../lib/theme";
 import { openPermissionSettings } from "../modules/notification-listener/src";
 import type { TabKey } from "./tabs";
@@ -18,8 +19,20 @@ const DAYS = ["Ahad", "Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu"];
 const firstNames = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).join(" ");
 
 export const DashboardScreen = ({ goTo }: { goTo: (tab: TabKey) => void }) => {
-  const { summary, accounts, balances, transactions, goals, hasPermission, ownerName, refreshing, refresh, saveBalance } =
-    useLedger();
+  const {
+    summary,
+    accounts,
+    balances,
+    transactions,
+    goals,
+    subscriptions,
+    fx,
+    hasPermission,
+    ownerName,
+    refreshing,
+    refresh,
+    saveBalance,
+  } = useLedger();
 
   const insets = useSafeAreaInsets();
   const now = new Date();
@@ -37,6 +50,16 @@ export const DashboardScreen = ({ goTo }: { goTo: (tab: TabKey) => void }) => {
     { collected: 0, target: 0 },
   );
   const goalRatio = totals.target > 0 ? totals.collected / totals.target : 0;
+
+  const subsMonthly = subscriptions.reduce(
+    (sum, s) =>
+      sum +
+      monthlySen({ amountMinor: s.amount_minor, currency: s.currency, cycle: s.cycle, anchorDate: s.anchor_date }, fx.rate, fx.feePercent),
+    0,
+  );
+  const nextSub = subscriptions
+    .map((s) => ({ s, due: nextRenewal({ anchorDate: s.anchor_date, cycle: s.cycle }) }))
+    .sort((a, b) => a.due.getTime() - b.due.getTime())[0];
 
   return (
     <View style={styles.screen}>
@@ -142,6 +165,22 @@ export const DashboardScreen = ({ goTo }: { goTo: (tab: TabKey) => void }) => {
           </View>
         </View>
 
+        <Pressable onPress={() => goTo("simpanan")} style={styles.subsCard}>
+          <IconCircle name="repeat" bg={colors.blueSoft} color={colors.violet} size={44} />
+          <View style={{ flex: 1 }}>
+            <Txt variant="strong">Langganan</Txt>
+            <Txt variant="caption" color={colors.muted} numberOfLines={1}>
+              {nextSub
+                ? `${nextSub.s.icon} ${nextSub.s.name} · ${daysUntil(nextSub.due) === 0 ? "hari ini" : `${daysUntil(nextSub.due)} hari lagi`}`
+                : "Tambah Claude, ChatGPT…"}
+            </Txt>
+          </View>
+          <Txt variant="heading" color={colors.violet}>
+            {formatRMShort(subsMonthly)}
+          </Txt>
+          <Icon name="chevron-forward" size={18} color={colors.faint} />
+        </Pressable>
+
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Txt variant="heading">Transaksi terkini</Txt>
@@ -232,6 +271,18 @@ const styles = StyleSheet.create({
   smallTile: { flex: 1, borderRadius: radius.lg, padding: space.lg, gap: space.sm, justifyContent: "space-between" },
   tileHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   section: { paddingHorizontal: space.lg, marginTop: space.xl, gap: space.md },
+  subsCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.md,
+    backgroundColor: colors.card,
+    borderRadius: radius.lg,
+    padding: space.lg,
+    marginHorizontal: space.lg,
+    marginTop: space.md,
+    ...shadow,
+    shadowOpacity: 0.07,
+  },
   sectionHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   link: { flexDirection: "row", alignItems: "center", gap: 2 },
   empty: { alignItems: "center", gap: space.sm, paddingVertical: space.xl },

@@ -1,9 +1,10 @@
 import type { SQLiteDatabase } from "expo-sqlite";
 import type { GoalKind } from "./goals";
 import type { Direction, Source } from "./parsers";
+import type { Currency, Cycle } from "./subscriptions";
 
 export const DATABASE_NAME = "duit.db";
-const DATABASE_VERSION = 3;
+const DATABASE_VERSION = 4;
 
 export const migrateDbIfNeeded = async (db: SQLiteDatabase): Promise<void> => {
   await db.execAsync("PRAGMA foreign_keys = ON");
@@ -76,6 +77,22 @@ export const migrateDbIfNeeded = async (db: SQLiteDatabase): Promise<void> => {
         source TEXT PRIMARY KEY NOT NULL,
         amount_sen INTEGER NOT NULL,
         set_at INTEGER NOT NULL
+      );
+    `);
+  }
+
+  if (current < 4) {
+    await db.execAsync(`
+      CREATE TABLE subscriptions (
+        id INTEGER PRIMARY KEY NOT NULL,
+        name TEXT NOT NULL,
+        icon TEXT NOT NULL,
+        amount_minor INTEGER NOT NULL,
+        currency TEXT NOT NULL CHECK (currency IN ('MYR', 'USD')),
+        cycle TEXT NOT NULL CHECK (cycle IN ('monthly', 'yearly')),
+        anchor_date INTEGER NOT NULL,
+        source TEXT,
+        created_at INTEGER NOT NULL
       );
     `);
   }
@@ -286,3 +303,61 @@ export const setBalance = (db: SQLiteDatabase, source: Source, amountSen: number
     amountSen,
     Date.now(),
   );
+
+// ---------- Subscriptions ----------
+
+export type SubscriptionRow = {
+  id: number;
+  name: string;
+  icon: string;
+  amount_minor: number;
+  currency: Currency;
+  cycle: Cycle;
+  anchor_date: number;
+  source: Source | null;
+  created_at: number;
+};
+
+export type SubscriptionDraft = {
+  name: string;
+  icon: string;
+  amountMinor: number;
+  currency: Currency;
+  cycle: Cycle;
+  anchorDate: number;
+  source: Source | null;
+};
+
+export const getSubscriptions = (db: SQLiteDatabase) =>
+  db.getAllAsync<SubscriptionRow>("SELECT * FROM subscriptions ORDER BY created_at");
+
+export const insertSubscription = (db: SQLiteDatabase, d: SubscriptionDraft) =>
+  db.runAsync(
+    `INSERT INTO subscriptions (name, icon, amount_minor, currency, cycle, anchor_date, source, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    d.name,
+    d.icon,
+    d.amountMinor,
+    d.currency,
+    d.cycle,
+    d.anchorDate,
+    d.source,
+    Date.now(),
+  );
+
+export const updateSubscription = (db: SQLiteDatabase, id: number, d: SubscriptionDraft) =>
+  db.runAsync(
+    `UPDATE subscriptions SET name = ?, icon = ?, amount_minor = ?, currency = ?, cycle = ?, anchor_date = ?, source = ?
+     WHERE id = ?`,
+    d.name,
+    d.icon,
+    d.amountMinor,
+    d.currency,
+    d.cycle,
+    d.anchorDate,
+    d.source,
+    id,
+  );
+
+export const deleteSubscription = (db: SQLiteDatabase, id: number) =>
+  db.runAsync("DELETE FROM subscriptions WHERE id = ?", id);

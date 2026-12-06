@@ -15,14 +15,17 @@ Kemas kini fail ini di akhir setiap sesi: apa siap, apa seterusnya, isu terbuka.
 - [x] Kad baki boleh slide (Maybank / AEON / TNG) dengan butang edit baki; baki dikemas kini auto dari notifikasi
 - [x] Sasaran gaya Savings Pot AEON: gambar (emoji), grid kad, sheet butiran
 
+- [x] Tracker langganan (Simpanan → Langganan): USD/RM, bulanan/tahunan, kos sebulan dalam RM, peringatan sehari sebelum & hari renew
+- [x] EAS Update (OTA) + workflow publish setiap push ke main; butang "Semak kemas kini" di Tetapan
+
 ## Seterusnya
+- [ ] Build APK baru sekali (expo-updates + expo-notifications native) — lepas ini perubahan JS sampai melalui OTA
+- [ ] Sahkan workflow EAS jalan selepas push (expo.dev → Workflows)
 - [ ] Build APK baru (preview) dan uji UI v3 di phone (belum dilihat secara visual — semak susun atur di skrin sebenar)
 - [ ] Contoh notifikasi Savings Pot AEON (masuk/keluar pot) → parser + auto-link sasaran
 - [ ] Contoh lain: Maybank kad/bil/QR, TNG bayaran merchant/tol
 - [ ] Kategori auto + edit manual
 - [ ] Tambah transaksi manual (tunai)
-- [ ] Tracker langganan (Claude, ChatGPT)
-- [ ] EAS Update (OTA) supaya perubahan JS tak perlu install APK semula
 
 ## Isu terbuka
 - Play Protect sekat APK luar Play Store yang minta akses notifikasi; perlu matikan Play Protect sementara + "Allow restricted settings". Jangka panjang: Play Console internal testing.
