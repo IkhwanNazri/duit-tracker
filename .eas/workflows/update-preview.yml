@@ -1,0 +1,17 @@
+# Publishes an over-the-air update to the "preview" channel on every push to main.
+# Installed preview APKs download it on next launch (only if the native fingerprint matches;
+# native changes still need a new APK build).
+name: Publish preview update
+
+on:
+  push:
+    branches: ['main']
+
+jobs:
+  update:
+    name: Publish update
+    type: update
+    environment: preview
+    params:
+      channel: preview
+      platform: android

@@ -1,3 +1,4 @@
+import * as Updates from "expo-updates";
 import { useEffect, useState } from "react";
 import { Alert, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -33,6 +34,31 @@ export const SettingsScreen = () => {
   const insets = useSafeAreaInsets();
   const { ownerName, saveOwnerName, hasPermission, reprocessAll, raw, transactions } = useLedger();
   const [name, setName] = useState(ownerName);
+  const [updateStatus, setUpdateStatus] = useState<string | null>(null);
+
+  const checkUpdate = async () => {
+    if (!Updates.isEnabled) {
+      setUpdateStatus("Kemas kini tidak aktif dalam versi ini");
+      return;
+    }
+    try {
+      setUpdateStatus("Menyemak…");
+      const result = await Updates.checkForUpdateAsync();
+      if (!result.isAvailable) {
+        setUpdateStatus("Sudah versi terkini");
+        return;
+      }
+      setUpdateStatus("Memuat turun…");
+      await Updates.fetchUpdateAsync();
+      await Updates.reloadAsync();
+    } catch {
+      setUpdateStatus("Gagal semak (offline?)");
+    }
+  };
+
+  const versionLabel = Updates.isEmbeddedLaunch
+    ? "Versi APK asal"
+    : `Kemas kini ${Updates.createdAt ? Updates.createdAt.toLocaleDateString() : ""}`;
   useEffect(() => setName(ownerName), [ownerName]);
 
   return (
@@ -71,6 +97,12 @@ export const SettingsScreen = () => {
             title="Proses semula notifikasi"
             value={`${raw.length} notifikasi · ${transactions.length} transaksi`}
             onPress={() => void reprocessAll().then(() => Alert.alert("Siap", "Semua notifikasi diproses semula."))}
+          />
+          <Row
+            icon="cloud-download"
+            title="Semak kemas kini"
+            value={updateStatus ?? versionLabel}
+            onPress={() => void checkUpdate()}
           />
         </Card>
       </ScrollView>

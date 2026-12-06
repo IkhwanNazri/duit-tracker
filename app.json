@@ -31,6 +31,13 @@
             "./assets/fonts/PlusJakartaSans_800ExtraBold.ttf"
           ]
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#2F5BEA",
+          "enableRemoteNotifications": false
+        }
       ]
     ],
     "owner": "ikhwan23",
@@ -38,6 +45,13 @@
       "eas": {
         "projectId": "a4579f3c-ff4e-45ac-a3e2-da09f0fe1f69"
       }
+    },
+    "updates": {
+      "url": "https://u.expo.dev/a4579f3c-ff4e-45ac-a3e2-da09f0fe1f69",
+      "checkAutomatically": "ON_LOAD"
+    },
+    "runtimeVersion": {
+      "policy": "fingerprint"
     }
   }
 }
