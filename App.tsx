@@ -1,3 +1,5 @@
+import Ionicons from "@expo/vector-icons/Ionicons";
+import { useFonts } from "expo-font";
 import { StatusBar } from "expo-status-bar";
 import { SQLiteProvider } from "expo-sqlite";
 import { useState } from "react";
@@ -29,7 +31,12 @@ const Root = () => {
   );
 };
 
-const App = () => (
+const App = () => {
+  // Load the icon font before the first frame so icons never render blank.
+  const [iconsLoaded, iconsError] = useFonts(Ionicons.font);
+  if (!iconsLoaded && !iconsError) return <View style={styles.root} />;
+
+  return (
   <SafeAreaProvider>
     <SQLiteProvider databaseName={DATABASE_NAME} onInit={migrateDbIfNeeded}>
       <LedgerProvider>
@@ -38,7 +45,8 @@ const App = () => (
     </SQLiteProvider>
     <StatusBar style="light" />
   </SafeAreaProvider>
-);
+  );
+};
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
